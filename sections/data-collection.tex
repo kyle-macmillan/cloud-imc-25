@@ -1,0 +1,409 @@
+\subsection{Data Collection}\label{data-collection}
+
+Our dataset consists of 214,480 question-and-answer threads that discuss
+cloud access control on the AWS, GCP, and Azure cloud platforms. 138,615
+posts are from \href{https://stackexchange.com/}{\ul{Stack Exchange}},
+51,941 from
+\href{https://learn.microsoft.com/en-ca/answers/questions/}{\ul{Microsoft
+Q\&A (Microsoft Learn)}}, 12,223 from \href{https://repost.aws/}{\ul{AWS
+re:Post}}, 6,803 from
+\href{https://techcommunity.microsoft.com/}{\ul{Microsoft Tech
+Community}}, 4,656 from
+\href{https://developers.google.com/program}{\ul{Google Developer
+Program}}, and 242 from
+\href{https://security.googlecloudcommunity.com/}{\ul{Google Cloud
+Security Community}} forums.
+
+Our dataset preserves the conversation structure of each forum. Each
+post is scraped for its original post body, comments on the post,
+answers to the post, accepted answers (the answer which the asker
+indicated as having resolved their issue), comment threading on each
+answer, social media properties of all involved humans and AI agents,
+and social media metadata of the post itself, such as its views and
+community score.\footnote{As the reader likely knows, not all questions
+  have an accepted answer.}
+
+We first bulk-downloaded threads from the
+\href{https://meta.stackexchange.com/questions/224873/all-stack-exchange-data-dump-releases/224922}{\ul{official
+Stack Exchange data dump}} and developed custom web scrapers for the
+other forums. We then filtered this initial collection for posts that
+specifically discuss cloud-native access control. We found that
+relevance to cloud-native access control is not always signaled
+lexically; askers on help forums frequently lack the terminology for the
+problems they describe, and equivalent primitives are often named
+differently across platforms. As such, we applied both a keyword
+(lexical) filter and a topic-clustering (semantic) filter, taking the
+union of the posts each filter accepted as our final dataset.
+
+\textbf{Filtering Non-Cloud Vendor Posts.} Given Microsoft/Azure's
+history of on-prem and local enterprise access control support, we ran
+an additional preprocessing filter on posts from the Microsoft Tech
+Community and Microsoft Q\&A forums. Posts that were tagged as part of
+discussion boards deemed irrelevant to cloud-native resources (e.g.,
+``Edge Insider Discussions,'' ``Microsoft for Nonprofits''). Two
+researchers reviewed all board names separately, identifying those which
+they deemed irrelevant to cloud-native resources.
+
+\textbf{Keyword Filtering}. We used two keyword gates to filter for
+posts that lexically describe cloud-native access control: one for
+cloud-native concepts, and one for cloud access control concepts. Posts
+from Stack Exchange were subject to both gates while vendor forum posts
+clear only the cloud access control gate, as the venue already
+establishes these posts' cloud-native context. The cloud access control
+gate alone is not sufficient to ensure all posts relate to a
+cloud-native concept as many concepts in cloud access control services
+are shared by non-cloud access control services.
+
+To create the cloud-native keyword gate, two researchers compiled
+keywords that match the names of these cloud platforms (e.g., ``AWS,''
+``Amazon Web Services'') and their constituent services (e.g.,
+CloudTrail, Azure DevOps, Firestore), verifying completeness against
+primary vendor sources. We then repeatedly prompted an LLM to generate
+additional keywords and alternative abbreviations and spellings, until
+no new keywords were generated. We validated the gate's
+comprehensiveness two ways: on a uniform random sample of 8,118,556
+posts from Stack Exchange, the gate captures 99.98\% of the 230,427
+AWS/Azure/GCP-tagged posts, and on a uniform sample of 1,000 rejected
+posts, 10 posts (1\% of the sample, 95\% Wilson CI {[}0.5, 1.8{]}) were
+judged to be cloud-related (Gemini 3 Flash Preview, using the prompt in
+Appendix A1) but manual review found these to concern cloud services
+irrelevant to our research questions. We also used this cloud keyword
+list to attribute posts from Stack Exchange to each cloud (Table 1).
+
+The cloud access control gate was similarly created by repeatedly
+prompting an LLM to generate keywords related to cloud access control
+until no new keywords were generated. Each keyword was tested by
+sampling 25 posts matched by the keyword, judged by an LLM LLM for
+relevancy (Gemini 3.5 Flash, Prompt C in Appendix), with human
+verification of the LLM's responses. The prompt is principles-based,
+prompting the LLM to identify posts as cloud-native if they concern
+access control problems where the cloud platform is the deciding
+authority; if some other software makes the access decision, the post is
+not relevant, even if that software runs on cloud infrastructure; and
+the LLM is instructed to focus on symptoms, rather than access control
+vocabulary, never rejecting a post solely because a mechanism is
+unrecognized.
+
+We admit a given keyword to the gate if at least 80\% of sampled posts
+from the population it filters are relevant according to Prompt C. Many
+high-signal keywords about cloud-native access control inevitably appear
+in adjacent discussions, and we found that tightening the gates to
+exclude those threads disproportionately sacrificed recall for marginal
+precision gains. Analyzing the irrelevant remainder of 20\% or fewer of
+each keyword's samples, we found two recurring patterns: threads where
+access control machinery describes an unrelated problem, and threads
+describing access-shaped errors in which no access decision is actually
+at issue. Examples of these threads that use high-signal vocabulary but
+are in fact not relevant include
+``\href{https://learn.microsoft.com/en-us/answers/questions/1654968/security-recommendations-for-azure-container-insta}{\ul{Security
+recommendations for Azure Container Instances}},'' a post which
+discusses ``role based access'' and ``service principal'' but does not
+concern an access decision at its core, but rather a generic security
+checklist; or
+``\href{https://stackoverflow.com/questions/38887862}{\ul{Laravel S3
+file upload: fopen({\rmfamily\ldots}) failed to open stream: Permission denied}}''
+which discusses bucket policies and permission failures but is about the
+web server's local filesystem. Because such threads use access control
+vocabulary unavoidably, no keyword set excludes them; however, our topic
+modeling procedure, described in Data Characterization, filters them
+downstream.
+
+\textbf{Cluster Filtering}. The 80\% filter on the keyword gate
+addresses the problem of preventing irrelevant posts with high-signal
+keywords. But there is a similar problem in that some relevant posts
+only use low-signal keywords (e.g., ``authenticate'', ``service
+account'', ``can't access''), terms which \emph{can} appear in an access
+control post and are alone sufficient to describe an access control
+issue---but also can appear in posts about unrelated issues. Examples of
+threads which use low-signal keywords but are in fact relevant include
+``\href{https://serverfault.com/questions/556837/how-do-i-allow-traffic-between-security-groups-in-amazon-vpc}{\ul{How
+do I allow traffic between security groups in Amazon VPC?}}'' which uses
+only the broad keyword ``security group'' (on its own, commands a less
+than 30\% relevancy rate when sampling posts it admits); or,
+``\href{https://stackoverflow.com/questions/62569090}{\ul{AWS
+Organizations permission denied}},'' a post which only broad,
+symptoms-focused terms like ``permissions,'' which can indicate myriad
+issues outside of cloud-native access control.
+
+If added as keywords, such low-precision tokens would admit two to
+fifteen times as many irrelevant posts as relevant posts. Lexical
+keywords therefore have a ceiling in that they cannot access this body
+of posts. To address this, we ran a clustering approach in conjunction
+with our keyword filter. We used BERTopic to generate a high number of
+clusters by setting the minimum cluster size (MCS) parameter to 20
+posts, which we decided as the fewest number of posts that can plausibly
+be posted for a topic of our desired granularity. We then sampled at
+most 25 posts from each cluster and again used Prompt C (Gemini 3.5
+Flash) to evaluate each post's relevancy to cloud access control. If the
+proportion of relevant posts per cluster exceeded 80\%, we accepted all
+posts from the cluster as relevant.
+
+Clustering on all posts, even with a low MCS, leads to a large number of
+unclustered posts (noise posts); a noise post's 20th-nearest-neighbor
+cosine similarity is 0.874, while a cluster's post's, 0.888, is nearly
+identical. Noise posts sit in neighborhoods just as dense as clustered
+ones, so dominant topics crush the sparser regions into noise even
+though those regions also have structure. When sampling posts from the
+noise pile, we found a relevance density comparable to that of the
+clustered population, so we therefore attempted to cluster the noise
+posts too. We tried two approaches: using outlier reduction in the
+initial clustering round; and recursively re-clustering the noise pile
+until the marginal addition fell below a given threshold. Outlier
+reduction led to uniquely noisy clusters across the board: a cumulative
+distribution of clusters by their relevance percentage is reduced to
+simply a uniform distribution (Appendix D). Four rounds of recursive
+clustering, however, recovered relevant posts in each clustering
+iteration's noise pile.
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2596}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3830}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3574}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cluster with 80\% sampled relevant posts?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cluster with \textless80\% sampled relevant posts?
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Has AC keyword?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Accepted by keyword and cluster
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Accepted by keyword
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+No AC keyword?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Accepted by cluster
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Both miss
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+Keyword filtering produced 192,135 posts, and cluster filtering produced
+86,563 posts. 127,917 posts were captured only by keywords. 22,345 posts
+were captured only by cluster filtering. 64,218 were captured by both
+keyword and cluster filtering. We observe that the two filters fail on
+different axes. Keywords have high lexical precision but miss relevant
+posts phrased with unexpected vocabulary; cluster filtering captures
+semantically-coherent AC topics wholesale (catching
+unexpected-vocabulary posts when they cluster cleanly) but, because of
+our all-or-nothing strategy in taking relevant clusters and dropping
+clusters that do not meet the relevance threshold, misses relevant posts
+embedded in the mixed-topic clusters that are dropped. Taking these two
+filters' union therefore recovers both failure modes.
+
+Of the group of posts that had no access control keyword and belonged to
+clusters with fewer than 80\% sampled posts being relevant, we sampled
+3600 posts and found only 187 (5.2\%) to be relevant to cloud-native
+access control. These posts (e.g., ``Can\textquotesingle t run node.js
+app on Amazon EC2'') are short enough that they do not use specific
+access control vocabulary, and are generic enough that they embed in
+mixed service-usage clusters rather than access-control ones. They are
+also low in forum quality (median score of 0 and 42\% with fewer than
+400 characters of body text).
+
+The final step was to compose the dataset by cloud vendor. Given fixed
+lists of cloud-specific keywords for each cloud vendor, we attribute
+each Stack Exchange post to the cloud with which the post body,
+comments, and answers match the most keywords. 3118 posts (1.4\% of the
+data) did not receive any attribution; human review of 150 randomly
+sampled posts from this group uncovered no posts about the AWS, Azure,
+and GCP clouds, so we removed them from the dataset.
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Forum source}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Number of posts}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Share of total posts}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Have at least one answer}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Have an accepted answer}
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Stack Exchange
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+138,615
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+64.6\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+117,907 (85.1\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+58,032 (41.9\%)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Microsoft Q\&A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+51,941
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+24.2\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+45,658 (87.9\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+15,534 (29.9\%)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+AWS re:Post
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+12,223
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+5.7\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+11,503 (94.1\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+3,084 (25.2\%)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Microsoft Tech Community
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+6,803
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+3.2\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+5,294 (77.8\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1,173 (17.2\%)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Google Developer Program
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+4,656
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2.2\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+3,995 (85.8\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1,118 (24.0\%)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Google Cloud Security
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+242
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.1\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+207 (85.5\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+59 (24.4\%)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Total
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+214,480
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+100.0\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+184,564 (86.1\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+79,000 (36.8\%)
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Cloud vendor}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Number of posts}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Share of total posts}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Percent of posts from Stack Exchange}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Percent of posts from vendor forums}
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+54,914
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+25.6\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+77.7\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+22.3\%
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Azure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+113,759
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+53.0\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+48.4\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+51.6\%
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+GCP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+45,807
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+21.4\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+89.3\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+10.7\%
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+Prior work characterizing cloud security and privacy configuration
+challenges samples the full cloud population, not just access control.
+For example, Hashmi et al. developed a broader dataset on all cloud
+security and privacy across all 23 cloud platforms. Across the 216,163
+single-vendor-tagged Stack Overflow questions, they found 81,623 posts
+about AWS (37.8\%), 64,372 Azure (29.8\%), and 70,168 GCP (32.5\%), at
+an AWS-to-Azure ratio of 1.27. In contrast, our dataset scoops out only
+the cloud-native access-control slice of that population, and,
+importantly, we believe the size of this slice is vendor-dependent and
+not a proportional sample of the dataset. Restricting to only access
+control posts, the dataset of Hashmi et al. is reduced to 14.8\% of
+AWS's, 20.4\% of Azure's, and 12.3\% of GCP's posts. Their per-post
+category labels are not released, so we assign at the level of topic
+granularity, using their published topic labels. Admitting their key
+management, application registration and Firebase rules topics (all in
+scope under our definition) gives an AWS, Azure, and GCP distribution of
+30.9\%, 33.4\%, and 35.8\%, against our 30.8\%, 39.7\%, and 29.5\% on
+the comparable Stack Exchange subset; we attribute these differences to
+the different data sources (ours includes posts from the vendor forums,
+including Microsoft Q\&A, which we later find to be the fastest growing
+forum by overall post share) and a minor difference in time period.

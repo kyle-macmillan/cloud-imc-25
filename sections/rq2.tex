@@ -1,0 +1,144 @@
+\subsection{RQ2: How do the issues compare against the
+platforms?}\label{rq2-how-do-the-issues-compare-against-the-platforms}
+
+Access control issues are overwhelmingly shared between clouds. When two
+clouds share a usage pattern (L2 cluster), they usually describe an
+issue identical in both functional goal and implementation details:
+75.4\% of matched L2 clusters between clouds describe issues identical
+on both dimensions.
+
+However, the overarching issues are where similarities begin and end. We
+observe differences in difficulty, resolution, and issue root cause.
+These divergences in pairwise comparisons are unevenly distributed and,
+where they occur, trace to identifiable design decisions, rather than
+noise. For example, issues in GCP's usage patterns almost always exist
+on another platform (8\% of its usage patterns are unmatched); AWS
+carries the largest unique tail of usage patterns (AWS 20.9\% vs Azure
+13.2\% vs GCP 8.4\%).
+
+\textbf{What issues are the same between clouds?}
+
+\textbf{How does difficulty differ between the clouds?}
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}lrrr@{}}
+\toprule\noalign{}
+\multirow{2}{*}{Shared issue} & \multicolumn{3}{l@{}}{%
+Share of posts with accepted answer (\%), time to accepted answer
+(hours)} \\
+& AWS & GCP & Azure \\
+\midrule
+Secrets, CI/CD \& runtime & 45.0\% / 3.0h & 40.1\% / 7.8h & 47.7\% / 13.3h \\
+DB network, host auth & 41.8\% / 2.9h & 30.9\% / 9.2h & 39.6\% / 8.5h \\
+SSH public-key access & 46.5\% / 1.1h & 31.3\% / 14.1h & 45.4\% / 5.6h \\
+Cross-account, cross-tenant trust & 45.0\% / 3.3h & 34.8\% / 18.8h & 47.4\% / 13.7h \\
+Session/token lifetimes & 32.5\% / 5.6h & 43.7\% / 9.6h & 37.9\% / 14.8h \\
+Multi-tenant identity isolation & 31.5\% / 9.2h & 45.3\% / 8.9h & 40.2\% / 16.0h \\
+Multi-IdP web federation & 23.6\% / 20.5h & 46.2\% / 19.3h & 37.4\% / 11.0h \\
+Redirect-URI mismatch & 21.1\% / 25.4h & 32.0\% / 10.5h & 43.5\% / 18.7h \\
+App registrations, directory objects & 27.4\% / 21.2h & 38.8\% / 20.6h & 45.7\% / 14.5h \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+\textbf{In what ways do cloud platforms enable users to solve the same
+access control problem differently?}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Where the policies are most commonly enforced: Layer 7 identity-aware
+  gateways on GCP, Layer 3/4 network primitives (security groups,
+  public-IP firewalls) on AWS, and ingress-controller/WAF appliances on
+  Azure
+\item
+  What mechanisms are used for granting/delegating identities: AWS
+  exchanges identities for temporary infrastructure credentials (STS);
+  GCP exposes the raw OAuth protocol (code→token exchange) for the same
+  delegated-access goal (1,480-post pair). Same split for secrets: AWS
+  injects into CI/CD pipeline environments; GCP applications read a
+  central secret manager at runtime (1,387 posts). Manual request
+  signing (SigV4) exists only on AWS
+\item
+  Which control plane governs the action (e.g., Azure's management-plane
+  vs data-plane RBAC split (workspace role ≠ data access) against
+  AWS\textquotesingle s unified cluster connectivity)
+\end{enumerate}
+
+\textbf{What issues are unique to some platforms, and why are these
+issues unique to some platforms?}
+
+Azure is the outlier as its identity system is coupled to a broad
+directory, productivity, endpoint ecosystem the other cloud vendors
+don't have
+
+\begin{itemize}
+\item
+  Azure's AC-unique mass (14.6\%) is 3x AWS\textquotesingle s (5.4\%)
+  and 4x GCP's (3.8\%). 14.5\% of Azure's AC mass sits in L1 domains
+  that don't have any counterpart in the other clouds
+\item
+  The topics that make up Azure's unique tail deal broadly with
+  tenant/directory-coupled ecosystem governance:
+
+  \begin{itemize}
+  \item
+    external guest onboarding \& resource visibility across productivity
+    platforms: 1,289
+  \item
+    data-loss-prevention + conditional connectivity policies for
+    endpoints (Intune/CA): 1,037
+  \item
+    vault-secret injection into DevOps pipelines: 904
+  \item
+    project/work-item permission models: 804
+  \item
+    directory synchronization: immutable anchors, attribute-matching
+    failures: 352 + 309
+  \item
+    B2C identity-experience custom policies: 284
+  \item
+    tenant-wide admin consent:576
+  \end{itemize}
+\end{itemize}
+
+Issues in AWS's unique tail deal with resource policies and
+account-centric admin identity
+
+\begin{itemize}
+\item
+  Examples: object-storage event triggers needing service-to-service
+  invoke grants (503), SNS→Lambda invoke permissions (125), MFA device
+  registration for root/IAM admin (318), compromised-account recovery
+  (192), policy-document syntax/validation (173), VPC-subnet placement
+  of managed data services (262)
+\item
+  In AWS, services can only invoke each other if they have been granted
+  permission through resource-based policies
+
+  \begin{itemize}
+  \item
+    17 AWS L2 clusters are about cross-account trust/role-assumption;
+    GCP and Azure have 0 (label scan over all 1,384 L2s), indicating
+    that dealing with issues in account-boundary handshake is a failure
+    surface unique to AWS
+  \end{itemize}
+\end{itemize}
+
+Issues in GCP's unique tail deal with consumer API authorization
+
+\begin{itemize}
+\item
+  Examples: OAuth sensitive-scope quotas and app-verification blocks
+  (186 + 115), consent-screen customization (168), API-key referrer
+  whitelisting (114), declarative security-rules content validation
+  (Firebase, 103), client-side file-picker authorization (93)
+\item
+  GCP has a unique consumer ecosystem for third-party developers
+  (includes app verification, consent UX, API-key governance)
+\end{itemize}

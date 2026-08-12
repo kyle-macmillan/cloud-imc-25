@@ -1,0 +1,236 @@
+\subsection{RQ1: What are the top issues users face on each cloud
+platform in configuring secure access control
+policies?}\label{rq1-what-are-the-top-issues-users-face-on-each-cloud-platform-in-configuring-secure-access-control-policies}
+
+After drilling down on the specific access control workflows users
+struggle with, we used LlooM to recover the prevailing themes shared by
+these cloud workflows. We discovered eight common themes of issues that
+users face. The most common issues users face relate to managing
+identities automatically (20.3\% of clusters) and integrating credential
+systems into applications (8.4\% of clusters).
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8798}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1202}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Broad issue categories (each with 3 examples of issue themes
+listed)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{\% of L2 clusters}\refstepcounter{footnote}\textsuperscript{\thefootnote}
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Infrastructure automation and resource lifecycle}
+
+\begin{itemize}
+\item
+  Sharing resource identifiers, identity references across decoupled
+  infrastructure stacks
+\item
+  Defining internal resource dependencies and permission policies within
+  infrastructure templates
+\item
+  Managing resource lifecycle permissions during stack deletion and
+  dependency cleanup
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+20.3
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Identity, token, and consent flow integration}
+
+\begin{itemize}
+\item
+  Implementing and validating custom or platform-based identity
+  authorizers
+\item
+  Managing silent authentication and background token acquisition for
+  seamless sessions
+\item
+  Orchestrating complex multi-step identity journeys and data collection
+  logic
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+8.4
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fine-grained data and application authorization}
+
+\begin{itemize}
+\item
+  Enforcing fine-grained security policies based on object metadata and
+  identity
+\item
+  Handling granular permission restrictions for social and productivity
+  graph data
+\item
+  Securing direct client-to-database interactions using declarative
+  attribute-based rules
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+4.6
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Secrets, keys, certificates, and credential hygiene}
+
+\begin{itemize}
+\item
+  Authenticating build environments to private software and image
+  registries
+\item
+  Generating time-limited signed tokens or URLs for granular resource
+  access
+\item
+  Managing cryptographic key lifecycles and configuring encryption for
+  data at rest
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+3.9
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Network, browser, and perimeter enforcement boundaries}
+
+\begin{itemize}
+\item
+  Managing identity redirection and origin validation across complex
+  network environments
+\item
+  Configuring public access and CORS for web-based storage interactions
+\item
+  Troubleshooting authentication failures caused by request routing or
+  header mismatches
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+3.4
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Effective-permission debugging, audit, and observability}
+
+\begin{itemize}
+\item
+  Monitoring data plane interactions to detect unauthorized access or
+  threats
+\item
+  Centralizing and auditing request metadata for security and compliance
+\item
+  Troubleshooting identity-based permission failures and credential
+  discovery errors
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1.8
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Tenant, directory, device, and local runtime governance}
+
+\begin{itemize}
+\item
+  Managing authorization and resource-level permissions for cross-tenant
+  collaborators
+\item
+  Resolving identity attribute mismatches and synchronization failures
+  across directory services
+\item
+  Managing resource entitlements and licenses through group-based
+  assignment logic
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1.2
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Cross-service delegation and data movement}
+
+\begin{itemize}
+\item
+  Authorizing and verifying service-level entitlements for external or
+  managed third-party integrations
+\item
+  Orchestrating cross-account and cross-platform data movement with
+  delegated access permissions
+\item
+  Managing cross-service permissions for data movement and native
+  restoration
+\end{itemize}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.9
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\par\smallskip\raggedright
+\textsuperscript{\thefootnote}Drawn from the entire dataset, across the three vendors
+\caption{}
+\end{table*}
+
+We observed several universal issues across the clouds and across
+domains.
+
+First, the clouds share a universal pain point in layered authorization
+where users face difficulty pinpointing the layer denying their
+permissions. For example, AWS cloud resources like S3 often have
+multiple conflicting authorization layers, from core IAM to bucket
+policy, Access Control Lists (ACLs), and public access blocks; GCP
+resources are protected by service account roles, VM scopes, and its
+core resource IAM; and Azure has directory role, RBAC, resource
+policies, and Conditional Access policies.
+
+Credential propagation across environment boundaries (local, CI, and
+cloud) is also top-5 issue on all three.
+
+\begin{itemize}
+\item
+  OAuth/OIDC federation is the \#1 issue on every platform; Top cluster
+  on GCP (15.6k), Entra (21.3k), and top-3 on AWS (12.1k Cognito)
+\item
+  Object storage is the canonical hardest resource: \#1 AWS (17.8k), \#2
+  GCP (8.3k), top 5 on Entra (4.8k)
+
+  \begin{itemize}
+  \item
+    This is disproportionate to any other single resource type
+  \item
+    Potentially because cloud object storage is a resource that is both
+    public-internet-addressable and multi-layer-authorized
+  \end{itemize}
+\item
+  Databases are a consistent mid-tier pain across all three
+  (\textasciitilde3-4.5k each). The mapping between platform IAM and
+  that platform's engine RBAC mapping breaks identically on every cloud
+\end{itemize}
+
+Analyzing these high-level issues also reveals immediate differences
+between the vendors.
+
+For example, GCP is less service-bound than AWS. Out of 275 L2 clusters
+for GCP, 96 (40.5\% of posts) describe issues in cross-service workflows
+that reside in reusable identity and API primitives, while 89 L2 topics
+for AWS out of 298 (26.6\% of posts), are cross-service.
+
+\begin{itemize}
+\item
+  Out of 275 L2 topics for GCP, 96 are cross-service/control-plane
+  (40.5\% of posts), 170 are hybrid service (56.5\% of posts), and 9 are
+  service-bound (2.9\% of posts)
+\item
+  Out of 298 L2 topics for AWS, 89 are cross-service/control-plane
+  (26.6\% of posts), 195 are hybrid service (69.7\% of posts), and 14
+  are service-bound (3.7\% of posts)
+\end{itemize}
+
+\emph{Platform-specific themes:}
+
+\begin{itemize}
+\item
+  SigV4 (AWS 7.8k) has no GCP/Azure equivalent as AWS chose a custom
+  signing scheme instead of OAuth bearer tokens
+\item
+  GCP has an issue on API key vs OAuth credential tiering (4.3k) which
+  the others don't, as GCP is the only platform that still routes some
+  services through API keys and others through OAuth inconsistently
+\item
+  AWS KMS permissions as a hidden access layer (5.6k); encrypting a
+  resource silently adds a key policy that must also allow the principal
+\end{itemize}

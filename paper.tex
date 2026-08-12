@@ -3,6 +3,13 @@
 % General
 % -------
 \usepackage{pdflscape}
+\usepackage{calc}
+\usepackage{dblfloatfix}
+\usepackage{placeins}
+\captionsetup{justification=raggedright,singlelinecheck=false,skip=0pt}
+\setlength{\dblfloatsep}{0pt}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 % Bibliography
 % ------------
@@ -31,7 +38,7 @@
 
 %%%%%%%%%%%%%%%%%%%%  TITLE/AUTHORS  %%%%%%%%%%%%%%%%%%%%%
 
-\title{Title}
+\title{Denied by Design: A Cross-Platform, Longitudinal Study of Cloud-Native Access Control Challenges}
 
 \author{ Authors }
 
@@ -49,15 +56,11 @@
 
 \input{introduction}
 \input{related}
-\label{lastpage}\input{conclusion}
+\input{methodology}
+\input{findings}
+\label{lastpage}
 
 \microtypesetup{protrusion=false}
-
-\newpage
-\printbibliography
-
-\vfill
-\pagebreak
 
 \end{document}
 

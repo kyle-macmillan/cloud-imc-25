@@ -1,0 +1,175 @@
+\FloatBarrier
+\subsection{Data Characterization}\label{data-characterization}
+
+\textbf{Overview of Clustering Methodology (Infographic)}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Create a set of hierarchical clusters of posts
+
+  \begin{enumerate}
+  \def\labelenumii{\alph{enumii}.}
+  \item
+    Generate top-level (L1) clusters
+
+    \begin{enumerate}
+    \def\labelenumiii{\roman{enumiii}.}
+    \item
+      Within each L1 cluster, generate clusters again
+
+      \begin{enumerate}
+      \def\labelenumiv{\arabic{enumiv}.}
+      \item
+        Within each L2 cluster, generate clusters again:
+
+        \begin{itemize}
+        \item
+          Generate clusters on posts with accepted answers
+        \item
+          Generate clusters on posts with no answers
+        \end{itemize}
+      \end{enumerate}
+    \end{enumerate}
+  \end{enumerate}
+\end{enumerate}
+
+To explore issues in our three vendor datasets at granular levels of
+analysis, and more importantly compare issues across vendors, we applied
+three levels of hierarchical topic clustering (L1, L2, L3), with each
+successive level of clustering applied to posts within each of the prior
+level's clusters. Each level of topic clustering consists of two
+distinct stages: clustering and labeling.
+
+Prior to embedding the posts, we remove HTML tags, Markdown syntax,
+URLs, and code. We bundle each post to include its title, body, answers,
+comments, and tags. We create embeddings using Gemini's
+gemini-embedding-001, a 3072-dimension embedding model. The rest of the
+BERTopic pipeline reduces posts' dimensionality with UMAP and clusters
+them with HDBSCAN.
+
+Several clustering decisions shaped L1 clustering: BERTopic cluster
+selection strategy, minimum samples (MS), MCS, and outlier reduction.
+
+HDBSCAN offers two strategies for selecting clusters from its condensed
+tree, excess-of-mass (EOM) and leaf selection; we chose leaf selection.
+We found that EOM, which selects the most persistent clusters from any
+depth of the hierarchy, creates clusters that span unrelated services:
+for example, for Azure it produced a 22,158-post cluster (19.5\% of that
+vendor's corpus) merging Microsoft Graph API permissions with ASP.NET
+authentication. Leaf selection, which takes only the terminal nodes,
+avoids this by construction, with a largest Azure topic of 5,596 posts
+(4.9\%). The two strategies agree equally well with an independent
+reference derived from community tags (AMI 0.345 versus 0.346), so we
+ultimately settled the decision by the cluster-size distribution rather
+than by agreement with post tags.
+
+In HDBSCAN, MS sets the number of neighbours by a point before it is
+counted as being in a dense region. We grid-searched MS and MCS. We
+found that cluster coherence peaks at an MS of 50, so we adopt 50
+uniformly across vendors rather than tuning per vendor. For MCS, we
+decided on setting one MCS per vendor, to yield comparable topic counts
+across the three vendors to prevent differing topic resolution from
+confounding cross-vendor comparisons. We settled on MCS values of 600,
+1200, and 500 for AWS, Azure, and GCP, respectively.
+
+We also implemented outlier reduction, which re-assigns posts which
+BERTopic initially placed in an outlier cluster, back into one of the
+created clusters.
+
+As the final step in BERTopic, we produce c-TF-IDF terms. We use NTLK's
+198-word list of stopwords.
+
+Following clustering, we label each cluster to capture their semantic
+essence, as follows. We randomly sample posts, stratified by source
+forum (sample size scaled to cluster size) so that the sample reflects
+the cluster's composition. An LLM (Gemini 3.6 Flash) extracts four
+structured fields from each sampled post: the user's goal, the specific
+issue, the cloud services involved (e.g., ``AWS S3,'' ``AWS S3
+DeleteObject API''), and the access control mechanism in question. For
+example, the post
+\href{https://stackoverflow.com/questions/57036162/access-denied-while-removing-s3-object}{\ul{``\,`Access
+Denied' while removing S3 object''}} is converted into the following
+extractions.
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}p{0.20\linewidth}p{0.75\linewidth}@{}}
+\toprule\noalign{}
+Post extraction field & Post extraction value \\
+User's goal & The user is attempting to delete an object from an Amazon
+S3 bucket using an IAM Role. They attempted to configure sufficient
+permissions by granting policies for listing objects, writing objects,
+reading bucket permissions, and writing bucket permissions. \\
+Specific issue & The user received an ``Access Denied'' error when
+trying to remove an object from the S3 bucket. The failure occurred
+because the IAM role\textquotesingle s policy granted object write and
+bucket-level permissions but omitted the explicit s3:DeleteObject action
+required for object removal. \\
+Cloud services involved & Amazon S3; Amazon S3 DeleteObject API; IAM
+Role; IAM Identity-Based Policy \\
+Access control mechanism & IAM identity-based policy granting object
+write and bucket permissions but lacking the s3:DeleteObject action \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+Another LLM call reads all the extractions for all posts sampled from
+each cluster, and the c-TF-IDF terms computed over all posts in the
+cluster, to compose a natural language profile of the cluster. The
+profile is of JSON format and includes the following fields: a
+vendor-neutral category name, the specific platform capability the posts
+cluster around, three to five concrete failure statements ordered by
+prevalence, any distinct sub-groups with their share of the sample, a
+dense synthesis distinguishing the cluster from its neighbours, and a
+note on whether the sample represents the cluster.
+
+As an example, the BERTopic cluster with c-TF-IDF terms ``bucket, bucket
+policy, objects, buckets, s3 bucket, object, amazon s3, public, files,
+aws s3, acl, account'' produces the structured profile with the label
+``Cloud object storage resource policy and object permission
+configuration'' (full profile in Appendix).
+
+We observed that this initial round of clustering is imperfect; in some
+cases there are multiple clusters whose posts discuss the same topic. We
+attribute this to an artifact of BERTopic leaf selection in that taking
+only the terminal nodes may split some larger blobs into separate
+clusters. For example, two GCP clusters discuss Firebase Realtime
+Database Security Rules (one on path-level authorization expressions,
+the other on binding rule evaluation to users' authentication state), a
+highly prevalent topic for GCP (7.3\% of the GCP dataset). Two
+researchers analyze cluster profiles and merge semantically similar
+profiles.
+
+The L2 and L3 levels follow the same process as above, but with the
+following differences.
+
+To produce L3 clusters, we apply two separate instances of clustering to
+each L2 cluster: clusters are produced on all posts with accepted
+answers; then, clusters are produced on all posts that received no
+answers.
+
+As we analyze the clusters, we observe that our three levels of topic
+clustering correspond to a hierarchical taxonomy of topic categories,
+described below.
+
+\begin{itemize}
+\item
+  \textbf{L1}: the type of cloud service involved (e.g., ``managed
+  relational database services''),
+\item
+  \textbf{L2:} the specific usage pattern within that service with which
+  the user is struggling (e.g., ``database authentication using
+  short-lived IAM tokens''), and,
+\item
+  \textbf{L3.1:} within that usage pattern, the root cause of the user's
+  error or confusion (e.g., ``database connection rejected during token
+  validation due to misaligned identifiers'')
+\item
+  \textbf{L3.2:} within that usage pattern, what kinds of issues that go
+  unresolved?
+\end{itemize}

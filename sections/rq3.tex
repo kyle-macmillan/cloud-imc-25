@@ -1,0 +1,894 @@
+\subsection{RQ3: How have access control issues, and users'
+experience in resolving them, changed over
+time?}\label{rq3-how-have-access-control-issues-and-users-experience-in-resolving-them-changed-over-time}
+
+Cloud access control is a recent technology; our corpus tracks an
+evolving set of systems. Many mechanisms today seen as foundational were
+introduced only partway through the period we study, and users'
+difficulties therefore reflect the product surface available to them at
+that moment. To ground our analysis of how issues change over time, we
+developed a list of 128 access-control-relevant events (capability
+launches, secure-by-default changes, deprecations, enforcement
+deadlines, and renames) across the three vendors, dated against primary
+vendor sources. We then selected the most transformative events, ranking
+events by two axes.
+
+\textbf{Event-window shift.} For each event and each issue family, we
+compute the log ratio of the family's share of the vendor's access
+control posts in the 12 months after the event versus the 12 months
+preceding (near the corpus edges, this window shrinks to symmetric 6
+months). We recompute this at every other month within 3 years of the
+event and consider an event ``transformative'' if the observed shift is
+more extreme than 95\% of these placebo months.
+
+\textbf{Lifetime post mass.} Independent of any window, we attribute
+access-control posts to products by matching the
+product\textquotesingle s name and documented aliases in question and
+answer text. We score each event by the total mass attributed to its
+product.
+
+\textbf{Most transformative events by event-window shift.}
+
+On AWS, we discovered that the most transformative events included the
+following:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+\end{enumerate}
+
+\textbf{Which releases have the highest lifetime post mass?}
+
+\textbf{Which releases are common between vendors?}
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5234}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1059}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3707}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Capability (AWS/GCP/Azure)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+First mover
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dates (AWS/GCP/Azure)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Org hierarchy + central policy (SCPs / Org Policy / mgmt groups)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2017-02 / 2017-07 / 2018-02
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+CIAM platform (Cognito / Firebase / B2C)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2014-07 / 2014-10 / 2016-07
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+External workload federation (GitHub OIDC+Roles Anywhere / WIF / Entra
+WIF for managed identities)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GCP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2021-11 / 2020-09 / 2023-03
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Policy intelligence (Access Analyzer / Troubleshooter+Recommender /
+Permissions Mgmt)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2019-12 / 2019-12 / 2022-07
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Reusable policy definitions (IAM managed policies / IAM custom roles /
+RBAC custom roles)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2015-02 / 2018-01 / 2015-12
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Kubernetes workload identity (IRSA+Pod Identity / GKE WI / AKS WI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GCP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2019-09 / 2019-06 / 2023-04
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Secrets/KMS platform (KMS / Secret Manager / Key Vault)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2014-11 / 2020-03 / 2015-06
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Core IAM launch (AWS IAM / Cloud IAM / ARM+Azure RBAC)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2010-09 / 2016-03 / 2014-04
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Legacy-auth forced shutdown (S3 SigV2 / ClientLogin+OAuth 1.0 / Exchange
+basic auth)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GCP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2019-06 / 2015-04 / 2022-10
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Privileged access management (centralized root mgmt / PAM / PIM)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Azure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2024-11 / 2024-09 / 2016-09
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Workforce identity platform (SSO/Identity Center / Workforce IF / AAD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Azure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2017-12 / 2023-02 / 2012-07
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+\textbf{What releases are unique to certain vendors?}
+
+Unique to Azure:
+
+\begin{itemize}
+\item
+  Cross-tenant collaboration: B2B guests (2017), Lighthouse (2019),
+  cross-tenant access settings (2022)
+
+  \begin{itemize}
+  \item
+    Entra has hard tenant semantics while AWS cross-account roles
+    delegate resources, not identity membership, and GCP has no tenant
+    concept.
+  \end{itemize}
+\item
+  Conditional Access for workload identities (Entra Workload Identities
+  premium, 2022)
+\item
+  Risk-based identity protection (2016, 2019 refresh)
+\end{itemize}
+
+Unique to GCP:
+
+\begin{itemize}
+\item
+  Client-enforced security rules: Firestore rules (2017/2019), rules v2
+  (2019)
+\item
+  Third-party OAuth app vetting regime: Project Strobe (2018),
+  restricted-scope enforcement (2019), testing-status token expiry
+  (2021)
+\item
+  VPC Service Controls (2019)
+\end{itemize}
+
+Unique to AWS:
+
+\begin{itemize}
+\item
+  Secure instance metadata where workload credentials live, including
+  IMDSv2 campaign: launch (2019), AL2023 default (2023), account default
+  (2024)
+\item
+  S3 default encryption (2023)
+\end{itemize}
+
+\paragraph{(1) How has per-issue post mass changed from 2008 to the
+present?}\label{how-has-per-issue-post-mass-changed-from-2008-to-the-present}
+
+\textbf{Across all three clouds, how has per-issue post mass changed
+over time?}
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6543}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1254}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0932}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1109}}@{}}
+\toprule\noalign{}
+\multirow{2}{=}{\begin{minipage}[b]{\linewidth}\raggedright
+Issue theme, family
+\end{minipage}} &
+\multicolumn{3}{>{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3296} + 4\tabcolsep}@{}}{%
+\begin{minipage}[b]{\linewidth}\raggedright
+\% Change from May 2008 to September 2025
+\end{minipage}} \\
+& \begin{minipage}[b]{\linewidth}\raggedright
+AWS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GCP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Azure
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F1 Infrastructure automation and resource lifecycle
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++10.4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++5.1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-8.8
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F2 Identity, token, and consent flow integration
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++0.0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-0.2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-0.6
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F3 Fine-grained data and application authorization
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-1.4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-3.7
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++3.0
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F4 Cross-service delegation and data movement
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++2.5
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++0.1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++0.3
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F5 Secrets, keys, certificates, and credential hygiene
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-7.5
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++3.6
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++0.5
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F6 Effective-permission debugging, audit, and observability
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-4.8
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++2.7
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++1.0
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F7 Network, browser, and perimeter enforcement boundaries
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-5.6
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++1.2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-0.2
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+F8 Tenant, directory, device, and local runtime governance
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-0.6
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
++0.1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-2.7
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+We observe changes in post share per issue theme that corroborate both
+the differences between cloud vendors' platform design, and the product
+releases that have shaped these platforms' evolution.
+
+For example, AWS and GCP see large share increases in access control
+issues that deal with automated infrastructure; Azure's apparent
+decrease stems from the platform's history in hybrid federated access
+control (Azure AD). F1.1 (``Sharing resource identifiers and identity
+references across decoupled infrastructure stacks'') illustrates this
+perfectly: compared to AWS's +6.8\% and GCP's +1.5\%, Azure saw -10.7\%
+over the same period because of collapse in using Azure for federation
+since 2014. While AWS automation focuses on multi-account/IaC topology,
+Azure's focuses on automating directories and principals, and started
+from a high concentration (21\% in 2011) as AAD was born from an
+enterprise scripting culture.
+
+\textbf{How have the different issues' difficulty changed over time?}
+
+We observe that rising issue families are harder to resolve than the
+declining ones, in the same era, on all three clouds. L2s growing in
+post share have a 24.9\% 30-day acceptance rate; declining L2s have a
+27.8\% 30 day acceptance rate
+
+\begin{itemize}
+\item
+  Forum is rotating toward structurally harder issue families like
+  workload/automation identity rather not families that recently became
+  difficult
+\item
+  stable families resolve best of all (e.g., Azure stable cohort 36.7\%
+  acc-30d vs 24.9/27.1 rising/declining) and turnover in either
+  direction correlates with worse help outcomes
+\end{itemize}
+
+Overall, an increasing fraction of answered threads lacks
+asker-confirmed resolution
+
+\begin{itemize}
+\item
+  78.08\% in 2015 receive any answer within 30 days; 75.67\% in 2024,
+  80.80\% in 2025
+\item
+  On the other hand, acceptance conditional on receiving an answer has
+  declined: 53.87\% in 2015, 35.86\% in 2024, and 29.18\% in 2025
+\end{itemize}
+
+\textbf{What kinds of issues have become difficult to resolve over time?
+What issues have gotten easier to resolve over time?}
+
+OAuth/OIDC flows, API auth, and CI/CD identity got relatively harder.
+
+Classical data-plane storage/API tasks got relatively easier
+
+\begin{itemize}
+\item
+  Harder:
+
+  \begin{itemize}
+  \item
+    AWS app-level services −7.8\%
+  \item
+    GCP OAuth/OIDC flows −7.6\%
+  \item
+    AWS REST API auth −6.8\%
+  \item
+    GCP CI/CD environment identity −6.8\%
+  \item
+    GCP mobile/cross-platform identity −5.3\%
+  \item
+    AWS SSH/remote access −4.7\%
+  \end{itemize}
+\end{itemize}
+
+\begin{itemize}
+\item
+  Easier:
+
+  \begin{itemize}
+  \item
+    GCP API-endpoint security +6.1\%
+  \item
+    GCP file-storage interaction +5.6\%
+  \item
+    Azure object-storage data-plane +4.0\%
+  \item
+    Azure app-level federation +2.3\%
+  \end{itemize}
+\end{itemize}
+
+\paragraph{(2) how per-issue post mass changes in response to major
+access-control product
+releases}\label{how-per-issue-post-mass-changes-in-response-to-major-access-control-product-releases}
+
+\textbf{How have releases in product support affected resolution of
+users' issues on help forums?}
+
+Venue shifts toward native support forums
+
+\begin{itemize}
+\item
+  Vendor-native forums account for 8.61\% of posts in 2018, 11.05\% in
+  2020, 35.76\% in 2023, 43.01\% in 2024, and 57.22\% of the partial
+  2025 sample
+\end{itemize}
+
+Release of AWS re:Post: Larger ecosystem and every vendor's Stack
+Exchange peaks in 2020, but AWS volume peaks in 2023 because native
+re:Post becomes a large part of the observed support ecosystem
+
+\begin{itemize}
+\item
+  AWS peaks at 13,613 posts in 2023, above 13,396 in 2020, when counting
+  posts from all sources
+\end{itemize}
+
+Forced migrations and breaking changes to products cause post mass to
+redistribute, but overall post mass does not change. Questions shift
+toward code-heavy migration posts. Forced migrations and breaking
+changes conscript users into asking for help and concentrate them on the
+migration topic, also draining attention and resolution from neighboring
+identity topics.
+
+\begin{itemize}
+\item
+  These changes include Microsoft's 2024-25 forced migration in admin
+  tooling or GCP retiring legacy auth in 2015
+\item
+  veteran share +23.5\% on admin-automation (entra.19), +13.1\% on
+  network/identity connectivity (entra.3), -18.2\% on secrets management
+  (entra.4), -9.0\% on managed-hosting (entra.20)
+\item
+  has\_code +7 to +24pp across more than 6 Entra topics; length of
+  question increases +40\% to +86\% on app-dev topics
+\item
+  Changes in difficulty are linked to how related the topic is to the
+  migration: direct target topic: programmatic directory management,
+  exactly what MSOnline/AzureAD do, got easier and better-served
+  (entra.5: acc30 +17\% answered +12\%, answers-per-question +40\%),
+  while adjacent identity topics hardened (entra.0 pipeline tooling
+  acc30 -15.8\%; entra.8 OAuth flows acc30 41\%→32\% in SE)
+\item
+  When deprecations occur, people who never post before also start
+  posting
+\end{itemize}
+
+\paragraph{(3) how the delta from a product's release to critical post
+mass has changed across product
+generations}\label{how-the-delta-from-a-products-release-to-critical-post-mass-has-changed-across-product-generations}
+
+There exists a set of users who are not aware of new product
+changes/access control policy releases or their implications, but
+discover it through these platforms
+
+Users who ask questions on these platforms don't learn of new releases
+through the usual channels; rather, users describe a downstream error,
+and it is the accepted answer that introduces the feature that solves or
+explains the error
+
+\begin{itemize}
+\item
+  Searched questions and accepted answers during the first 36 months
+  after release. Among 480 accepted answers that name Firebase
+  Authentication or Cognito User Pools, 282 (58.8\%) supply the product
+  name when the question text did not
+
+  \begin{itemize}
+  \item
+    For the six workload-identity features, 38 of 57 accepted answers
+    (66.7\%) introduce the feature name
+  \item
+    user asks how to let Kubernetes pods access S3 without keys; the
+    accepted answer introduces
+    \href{https://stackoverflow.com/questions/65745591}{\ul{IAM Roles
+    for Service Accounts}}.
+  \item
+    Question about Spring application in Kubernetes using the wrong
+    service account; the answer recommends
+    \href{https://stackoverflow.com/questions/66451485}{\ul{GKE Workload
+    Identity}}
+  \item
+    GitHub Actions question about storing a service-account secret
+    receives answer recommending
+    \href{https://stackoverflow.com/questions/72594288}{\ul{Workload
+    Identity Federation}}
+  \item
+    AWS CLI question receives an answer introducing
+    \href{https://stackoverflow.com/questions/73911542}{\ul{IAM Roles
+    Anywhere}}
+  \end{itemize}
+\end{itemize}
+
+Users who ask questions on these forums often learn about impossible
+operations through help questions. Furthermore, questions shift from
+understanding directly-configured controls, to diagnosing hidden
+controls or impossible operations
+
+\begin{itemize}
+\item
+  Using a broad regex net followed by LLM-as-a-judge: 9970 verified
+  answers assert an operation is unsupported (4\% of all answers)
+
+  \begin{itemize}
+  \item
+    3874 of these are accepted by the asker
+  \end{itemize}
+\item
+  users mostly learn an operation is unsupported while asking for help
+  doing it, not by asking whether it can be done
+
+  \begin{itemize}
+  \item
+    72.6\% of verified-impossible posts never asked a capability
+    question (``is it possible to {[}X{]}'')
+  \end{itemize}
+\item
+  Example: Cognito answers document operations that were impossible:
+  exporting users and passwords, changing sign-in schema without
+  rebuilding the pool, mapping federated identities back to users, and
+  retaining claims across the federation boundary
+\end{itemize}
+
+The volume of issues that users encounter which deal with unsupported
+operations is increasing over time
+
+\paragraph{(4) for issue families that have persisted over time, how
+their difficulty (using metrics like resolution rate, time-to-resolve,
+normalized against same-year baselines) has changed in response to
+releases.}\label{for-issue-families-that-have-persisted-over-time-how-their-difficulty-using-metrics-like-resolution-rate-time-to-resolve-normalized-against-same-year-baselines-has-changed-in-response-to-releases.}
+
+\paragraph{(5) How does AI change forum dynamics and overall forum
+helpfulness for access control
+issues?}\label{how-does-ai-change-forum-dynamics-and-overall-forum-helpfulness-for-access-control-issues}
+
+The steep decline of developer forums since 2021 is often attributed to
+the rise of LLMs. Many cloud practitioners today use LLMs in engineering
+and debugging; where they previously might have sought help from cloud
+forums, they rely on LLMs. And LLMs are already present on these forums:
+humans may use LLMs to help write posts or answers, and some forums
+deploy AI answering agents. There is no reliable way to detect the
+former, so we study the official AI agents on AWS re:Post and Microsoft
+Q\&A, which post answers directly under labeled AI accounts.
+\href{https://repost.aws/articles/ARVLsS_fjMT-uJkwvw-EZL_w/aws-re-post-introduces-re-post-agent}{\ul{re:Post
+added an AI agent}} in October 2024 which responds to all on-topic
+posts, except for ``security related questions''; its AI answers can be
+scored like any other answer.
+\href{https://learn.microsoft.com/en-us/answers/support/ai-first-overview}{\ul{Microsoft
+Q\&A added Q\&A AI First Answer}}, in November 2025, which generates an
+answer on all posts except non-English posts and those with attachments;
+unlike AWS, if the asker is unsatisfied with the AI answer they can
+either regenerate the answer once, or reject the response, which deletes
+it from the thread entirely. After these agents appeared, on re:Post
+2,352 posts (70.1\% of new posts) have an AI answer; on Microsoft Q\&A,
+2,651 (34.7\%). Neither agent can reply beyond their initial answer; and
+Microsoft Q\&A does not allow users to comment on AI answers at all. By
+structure of our corpus, our study is only on AI and human answers about
+access control, though later we also compare against posts outside our
+corpus. Our study reveals users find AI answers to be less helpful than
+human answers, which we attribute to the highly contextual nature of
+cloud access control configurations, which only interactivity can
+resolve. Users also find AI to be less effective overall in solving
+access control issues than other issues.
+
+Answer acceptance rates provide a first look into the helpfulness of AI.
+Since AI was added, re:Post AI answers are accepted by askers at about
+half the rate human answers are accepted; while acceptance rates of
+human answers have remained flat, AI answer acceptance rates have in
+fact declined over time. On Microsoft Q\&A, AI answers are accepted at a
+third the rate human answers are accepted; this has also declined over
+time.
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Year & \multicolumn{2}{l}{Acceptance rate of answer within 30 days, re:Post} &
+Year & \multicolumn{2}{l}{Acceptance rate of answer within 30 days, Q\&A} \\
+& Human & AI & & Human & AI \\
+\midrule
+2024 (after AI) & 16.8\% & 9.0\% & 2024 & N/A & N/A \\
+2025 & 17.6\% & 8.2\% & 2025 (after AI) & 32.5\% & 10.2\% \\
+2026* & 16.4\% & 5.9\% & 2026** & 28.6\% & 8.2\% \\
+\bottomrule
+\end{tabular}
+
+*Until July 28th, 2026 \hfill **Until July 29th, 2026
+\caption{}
+\end{table*}
+
+\begin{table*}[!b]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3380}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1658}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1513}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1754}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1674}}@{}}
+\toprule\noalign{}
+\multirow{2}{=}{\begin{minipage}[b]{\linewidth}\raggedright
+Number of turns in the answer's comment thread
+\end{minipage}} &
+\multicolumn{4}{>{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.6599} + 6\tabcolsep}@{}}{%
+\begin{minipage}[b]{\linewidth}\raggedright
+Who wrote the answer
+\end{minipage}} \\
+& \begin{minipage}[b]{\linewidth}\raggedright
+re:Post human
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+re:Post AI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Q\&A human
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Q\&A AI
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0 turns (no comments)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+14.3\% (2259)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+7.3\% (1842)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+26.1\% (3996)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+8.5\% (2562)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0 turns (answerer commented first, then asker)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+60.0\% (5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+72.2\% (72)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0 turns (third party only)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+16.3\% (86)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+7.7\% (39)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+16.8\% (322)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0 turns (answerer only)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+15.4\% (26)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+31.3\% (878)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0 turns (asker commented, no reply back)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+26.2\% (569)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+11.3\% (471)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+43.5\% (570)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0 turns (asker commented about unmet need*, no reply back)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+9.6\% (363)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+4.5\% (381)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+11.9\% (278)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+1 turn (asker and answerer exchange)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+26.9\% (104)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+41.8\% (383)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+1 turn (asker and answerer exchange, asker commented about unmet need*)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+25.6\% (82)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+29.8\% (252)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+2+ turns (asker and answerer exchange)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+32.1\% (28)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+37.9\% (132)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+2+ turns (asker and answerer exchange, asker commented about unmet
+need*)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+31.6\% (19)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+29.7\% (111)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+
+These differences are not because AI answers different questions than
+humans do. In fact they become starker when restricting to questions
+with both AI and human answers and had answers accepted: on re:Post,
+82.3\% of askers accepted the human answer and 17.7\% accepted the AI
+answer; and on Q\&A (where multiple answers can be accepted), 78.5\%
+accepted a human answer only, 12.3\% accepted the bot\textquotesingle s
+answer only, and 9.2\% accepted both.
+
+One useful stratification of human answers is by interactivity:
+specifically, the number of turns in the comments posted under the
+answer (we define a turn as a comment from the asker followed by a reply
+from that answer's author, even if other parties comment in between). We
+find that, the more turns an answer has, the more often it is accepted:
+on re:Post, human answers with no turn are accepted 16.7\% of the time;
+with one turn, 26.9\%; with two or more, 32.1\%; on Q\&A, 28.7\% with no
+turn and 41.8\% with one. This interactivity with the person providing
+help, askers also seek from agents, commenting on AI answers nearly as
+often as on human answers (20.0\% against 22.9\%). The re:Post and Q\&A
+agents, by design, are not interactive, one reason why users find them
+less helpful.
+
+There may exist social or psychological confounders, such as humans not
+feeling compelled to perform interactive human actions (e.g., accepting
+answers) on AI answers, that make answer acceptance a less than perfect
+proxy for helpfulness. But because humans reply to AI answers---perhaps
+a stronger human action than answer acceptance---nearly as much as they
+do human answers, we believe these psychological confounders are
+minimal.
+
+Breakdown of answer acceptance rates by the type of interactivity
+present on the answer.
+
+*We separate comments that express an unmet need from those that merely
+acknowledge an answer, labeling all comments using an LLM as a judge
+(Gemini 3.6 Flash, Appendix I). A human researcher verified the LLM's
+judgement.
+
+Breakdown of answer acceptance rates by the number of turns in the
+answer's comment section.
+
+\begin{table*}[!tb]
+\centering
+\footnotesize
+{
+\begin{tabular}[]{@{}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\let\raggedright\raggedleft\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Turns
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+re:Post human
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+re:Post AI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Q\&A human
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Q\&A AI
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+16.7\% (2,945)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+8.1\% (2,352)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+28.7\% (5,838)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+8.5\% (2,562)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+26.9\% (104)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+41.8\% (383)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+36.4\% (22)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+37.2\% (94)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+3+
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+16.7\% (6)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+39.5\% (38)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+N/A
+\end{minipage} \\
+\bottomrule\noalign{}
+\end{tabular}
+}
+\caption{}
+\end{table*}
+\FloatBarrier
+We compare answers against a second signal: expert endorsement. On
+re:Post, select forum ``experts''---AWS employees and trusted community
+members---can endorse answers. Endorsement is a meaningful indicator of
+answer quality: endorsed human answers are accepted five times as much
+as unendorsed ones (38.5\% against 7.6\%) and experts discriminate among
+agent answers, endorsing 87.1\% with positive community vote scores, and
+20.6\% of those scoring negative.
+
+We claim, however, that endorsement (quality) does not meaningfully
+indicate answer helpfulness. Experts endorse 48.2\% of AI answers
+against 31.3\% of human answers, while askers accepted 8.1\% of AI
+answers against 17.2\% of human answers\footnote{The human-AI acceptance
+  gap widens to 41.6\% against 9.2\% when restricting to endorsed
+  answers on posts with both AI and human answers.}. Of endorsed answers
+only, askers accept 38.5\% of human answers; AI answers, 15.1\%. In
+other words, helpfulness and correctness come apart in access control.
+Experts can assess answers only against their domain knowledge and
+whatever information is in the post, while the asker knows their full
+access control configuration and can evaluate whether an answer resolves
+their issue. Access control configurations are highly contextual; an
+answer that lacks context specific to the user can be technically sound
+yet still fail to solve a user's issue.
+
+In one instance, ADD
+
+Finally, we broaden our comparison to answers that are not about access
+control, using cloud forum posts that did not survive dataset
+filtering---these cover general cloud security, reliability, and
+infrastructure. Human answers perform at least as well across
+categories: on re:Post, the difference is negligible (17.2\% against
+16.8\%, χ\textsuperscript{2}(1) of 0.36, \emph{p} of 0.55, sample large
+enough to detect 2.3 point difference); on Q\&A, humans do better on
+access control (29.6\% against 25.0\%, χ\textsuperscript{2}(1) of 42.2,
+\emph{p} \textless{} 0.001). But AI answers do worse on access control
+questions: on re:Post, 8.1\% vs 10.8\% (χ\textsuperscript{2}(1) of 14.1,
+\emph{p} \textless{} 0.001); on Q\&A, 8.5\% against 10.5\%
+(χ\textsuperscript{2}(1) of 6.4, \emph{p} of 0.011). A logistic
+regression on individual answers further corroborates the observed
+divergence: when modelling acceptance as a function of whether the
+answer was written by AI, whether question concerns access control, and
+the interaction between the two, we find that their interaction term is
+significant on both re:Post and Q\&A (on re:Post, odds ratio of 0.71,
+\emph{p} \textless{} 0.001; on Q\&A, odds ratio of 0.63, \emph{p}
+\textless{} 0.001). An AI answer's odds of being accepted by the
+question asker are 57.5\% below a human answer's, for access control
+questions on re:Post, and only 40.0\% below for other topics; on Q\&A,
+77.8\% below, against 64.7\%.
